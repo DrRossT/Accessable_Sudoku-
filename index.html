@@ -182,14 +182,43 @@
 
   .status-bar {
     display: flex;
+    flex-wrap: wrap;
     justify-content: space-between;
     align-items: center;
+    gap: 6px;
     background: var(--surface);
     padding: 6px 10px;
     border-radius: 8px;
     border: 2px solid var(--border-thin);
-    font-size: 0.95rem;
+    font-size: 0.92rem;
     font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .status-group {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  /* Hint Guidance Banner */
+  .hint-banner {
+    display: none;
+    background: var(--surface);
+    color: var(--text);
+    padding: 10px 12px;
+    border-radius: 8px;
+    border: 3px solid var(--btn-active-bg);
+    font-size: 0.98rem;
+    font-weight: 700;
+    line-height: 1.35;
+  }
+
+  .hint-banner.visible {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
   }
 
   /* Sudoku Board: 3x3 Macro-Boxes separated by clean gaps */
@@ -412,12 +441,95 @@
     border-radius: 10px;
     border: 3px solid var(--border-thick);
     text-align: center;
-    font-size: 1.15rem;
+    font-size: 1.1rem;
     font-weight: 800;
   }
 
   .win-banner.visible {
     display: block;
+  }
+
+  /* Statistics Modal */
+  .modal-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.72);
+    z-index: 100;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+
+  .modal-backdrop.visible {
+    display: flex;
+  }
+
+  .modal-card {
+    background: var(--bg);
+    color: var(--text);
+    border: 3.5px solid var(--border-thick);
+    border-radius: 12px;
+    width: 100%;
+    max-width: 420px;
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 2px solid var(--border-thick);
+    padding-bottom: 8px;
+  }
+
+  .modal-header h2 {
+    margin: 0;
+    font-size: 1.25rem;
+    font-weight: 900;
+  }
+
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+
+  .stat-box {
+    background: var(--surface);
+    border: 2px solid var(--border-thin);
+    border-radius: 8px;
+    padding: 10px;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .stat-box.full-width {
+    grid-column: 1 / -1;
+  }
+
+  .stat-num {
+    display: block;
+    font-size: 1.55rem;
+    font-weight: 900;
+    line-height: 1.15;
+  }
+
+  .stat-label {
+    display: block;
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--text-muted);
+    margin-top: 2px;
+  }
+
+  .modal-actions {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
   }
 
   .sr-only {
@@ -447,6 +559,7 @@
       </select>
 
       <button type="button" id="new-game-btn" aria-label="Start new puzzle">New</button>
+      <button type="button" id="stats-btn" aria-label="View game statistics">Stats</button>
       <button type="button" id="theme-btn" aria-label="Switch high contrast theme">Theme: Light</button>
       <button type="button" id="size-btn" aria-label="Toggle extra large numbers">Size: Large</button>
     </div>
@@ -454,8 +567,17 @@
 
   <div class="status-bar">
     <span id="coord-readout">Row 1, Col 1</span>
-    <span id="mistakes-readout">Conflicts: 0</span>
+    <div class="status-group">
+      <span id="timer-readout" aria-label="Elapsed time">00:00</span>
+      <span id="hints-readout">Hints: 0</span>
+      <span id="mistakes-readout">Conflicts: 0</span>
+    </div>
     <button type="button" id="audio-btn" aria-pressed="true" style="min-height: 36px; padding: 2px 8px; font-size: 0.85rem;">Sound: On</button>
+  </div>
+
+  <div id="hint-banner" class="hint-banner" role="status" aria-live="polite">
+    <span id="hint-text"></span>
+    <button type="button" id="hint-dismiss-btn" style="min-height: 36px; padding: 2px 10px; font-size: 0.85rem;" aria-label="Dismiss hint">OK</button>
   </div>
 
   <div id="win-banner" class="win-banner" role="alert">
@@ -470,10 +592,54 @@
     <button type="button" id="undo-btn" class="action-btn" aria-label="Undo last move">Undo</button>
     <button type="button" id="erase-btn" class="action-btn" aria-label="Erase selected cell">Erase</button>
     <button type="button" id="notes-btn" class="action-btn" aria-pressed="false" aria-label="Toggle pencil notes mode">Notes: Off</button>
-    <button type="button" id="hint-btn" class="action-btn" aria-label="Fill selected cell with hint">Hint</button>
+    <button type="button" id="hint-btn" class="action-btn" aria-label="Show logical hint without filling cell">Hint</button>
   </div>
 
   <div id="numpad" class="numpad" role="group" aria-label="Number keypad 1 to 9"></div>
+</div>
+
+<!-- Statistics Dialog -->
+<div id="stats-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="stats-modal-title">
+  <div class="modal-card">
+    <div class="modal-header">
+      <h2 id="stats-modal-title">Game Statistics</h2>
+      <button type="button" id="stats-close-btn" style="min-height: 40px; padding: 4px 12px;" aria-label="Close statistics">Close</button>
+    </div>
+    <div class="stats-grid">
+      <div class="stat-box">
+        <span class="stat-num" id="stat-played">0</span>
+        <span class="stat-label">Games Played</span>
+      </div>
+      <div class="stat-box">
+        <span class="stat-num" id="stat-won">0</span>
+        <span class="stat-label">Games Won</span>
+      </div>
+      <div class="stat-box">
+        <span class="stat-num" id="stat-lost">0</span>
+        <span class="stat-label">Games Lost</span>
+      </div>
+      <div class="stat-box">
+        <span class="stat-num" id="stat-hints">0</span>
+        <span class="stat-label">Total Hints Used</span>
+      </div>
+      <div class="stat-box">
+        <span class="stat-num" id="stat-current-time">00:00</span>
+        <span class="stat-label">Current Game Time</span>
+      </div>
+      <div class="stat-box">
+        <span class="stat-num" id="stat-best-time">--:--</span>
+        <span class="stat-label">Best Win Time</span>
+      </div>
+      <div class="stat-box full-width">
+        <span class="stat-num" id="stat-total-time">00:00</span>
+        <span class="stat-label">Total Time Played</span>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button type="button" id="reset-stats-btn" style="font-size: 0.85rem;">Reset Stats</button>
+      <button type="button" id="stats-done-btn" style="background-color: var(--btn-active-bg); color: var(--btn-active-text);">Done</button>
+    </div>
+  </div>
 </div>
 
 <!-- Screen reader live announcer -->
@@ -487,6 +653,7 @@
     { id: "dark", label: "Theme: Dark" },
     { id: "yellow", label: "Theme: Yellow/Black" }
   ];
+  const STATS_STORAGE_KEY = "accessible_sudoku_stats_v1";
 
   let themeIndex = 0;
   let extraLarge = false;
@@ -500,13 +667,87 @@
   let history = [];
   let selected = { r: 0, c: 0 };
 
+  // Game tracking & statistics state
+  let elapsedSeconds = 0;
+  let timerInterval = null;
+  let gameActive = false;
+  let gameFinished = false;
+  let hasMadeMove = false;
+  let hintsUsedCurrent = 0;
+
+  let stats = loadStats();
+
   const boardEl = document.getElementById("board");
   const numpadEl = document.getElementById("numpad");
   const coordEl = document.getElementById("coord-readout");
+  const timerEl = document.getElementById("timer-readout");
+  const hintsEl = document.getElementById("hints-readout");
   const mistakesEl = document.getElementById("mistakes-readout");
   const winBannerEl = document.getElementById("win-banner");
+  const hintBannerEl = document.getElementById("hint-banner");
+  const hintTextEl = document.getElementById("hint-text");
   const srAnnouncer = document.getElementById("sr-announcer");
   const difficultySelect = document.getElementById("difficulty-select");
+  const statsModalEl = document.getElementById("stats-modal");
+
+  function loadStats() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(STATS_STORAGE_KEY));
+      if (saved && typeof saved === "object") {
+        return {
+          gamesPlayed: saved.gamesPlayed || 0,
+          gamesWon: saved.gamesWon || 0,
+          gamesLost: saved.gamesLost || 0,
+          hintsUsed: saved.hintsUsed || 0,
+          totalTimeSeconds: saved.totalTimeSeconds || 0,
+          bestWinSeconds: saved.bestWinSeconds ?? null
+        };
+      }
+    } catch (e) {}
+    return {
+      gamesPlayed: 0,
+      gamesWon: 0,
+      gamesLost: 0,
+      hintsUsed: 0,
+      totalTimeSeconds: 0,
+      bestWinSeconds: null
+    };
+  }
+
+  function saveStats() {
+    try {
+      localStorage.setItem(STATS_STORAGE_KEY, JSON.stringify(stats));
+    } catch (e) {}
+  }
+
+  function formatTime(sec) {
+    if (sec === null || sec === undefined) return "--:--";
+    const hrs = Math.floor(sec / 3600);
+    const mins = Math.floor((sec % 3600) / 60);
+    const secs = sec % 60;
+    const mm = String(mins).padStart(2, "0");
+    const ss = String(secs).padStart(2, "0");
+    return hrs > 0 ? `${hrs}:${mm}:${ss}` : `${mm}:${ss}`;
+  }
+
+  function startTimer() {
+    stopTimer();
+    timerInterval = setInterval(() => {
+      if (gameActive && !gameFinished && !document.hidden) {
+        elapsedSeconds++;
+        stats.totalTimeSeconds++;
+        timerEl.textContent = formatTime(elapsedSeconds);
+        if (elapsedSeconds % 5 === 0) saveStats();
+      }
+    }, 1000);
+  }
+
+  function stopTimer() {
+    if (timerInterval) {
+      clearInterval(timerInterval);
+      timerInterval = null;
+    }
+  }
 
   // Web Audio subtle feedback tones
   let audioCtx = null;
@@ -570,7 +811,14 @@
     return grid;
   }
 
-  function newGame() {
+  function startNewGame(isUserRestart = false) {
+    // If starting a new puzzle while an unfinished game had progress, record it as a loss
+    if (isUserRestart && gameActive && !gameFinished && hasMadeMove) {
+      stats.gamesPlayed++;
+      stats.gamesLost++;
+      saveStats();
+    }
+
     const diff = difficultySelect.value;
     const clues = DIFFICULTY_CLUES[diff] || 35;
     solution = generateSolvedBoard();
@@ -591,10 +839,21 @@
     userGrid = initialGrid.map(row => [...row]);
     notesGrid = Array.from({ length: 9 }, () => Array.from({ length: 9 }, () => new Set()));
     history = [];
+    elapsedSeconds = 0;
+    hintsUsedCurrent = 0;
+    gameActive = true;
+    gameFinished = false;
+    hasMadeMove = false;
+
+    timerEl.textContent = "00:00";
+    hintsEl.textContent = "Hints: 0";
     winBannerEl.classList.remove("visible");
+    hintBannerEl.classList.remove("visible");
+
     renderBoard();
     renderNumpad();
     updateStatus();
+    startTimer();
     announce("New " + diff + " Sudoku game started.");
   }
 
@@ -629,7 +888,6 @@
     const selBoxC = Math.floor(selected.c / 3);
     let conflictCount = 0;
 
-    // Group into 9 distinct 3x3 macro-boxes so borders never crowd individual cells
     for (let boxIdx = 0; boxIdx < 9; boxIdx++) {
       const boxR = Math.floor(boxIdx / 3);
       const boxC = boxIdx % 3;
@@ -734,6 +992,7 @@
   }
 
   function enterNumber(num) {
+    if (gameFinished) return;
     const { r, c } = selected;
     if (initialGrid[r][c] !== 0) {
       playTone(180, 0.08, "square");
@@ -742,6 +1001,8 @@
     }
 
     pushHistory();
+    hasMadeMove = true;
+    hintBannerEl.classList.remove("visible");
 
     if (notesMode) {
       if (userGrid[r][c] !== 0) {
@@ -788,6 +1049,7 @@
   }
 
   function eraseCell() {
+    if (gameFinished) return;
     const { r, c } = selected;
     if (initialGrid[r][c] !== 0) {
       announce("Starting clue cannot be erased.");
@@ -795,6 +1057,7 @@
     }
     if (userGrid[r][c] === 0 && notesGrid[r][c].size === 0) return;
     pushHistory();
+    hasMadeMove = true;
     userGrid[r][c] = 0;
     notesGrid[r][c].clear();
     playTone(260, 0.06);
@@ -804,6 +1067,7 @@
   }
 
   function undoMove() {
+    if (gameFinished) return;
     if (history.length === 0) {
       announce("Nothing to undo.");
       return;
@@ -817,29 +1081,136 @@
     renderNumpad();
   }
 
+  // Non-filling Hint: selects a solvable cell and explains the logical deduction without entering the digit
+  function getCandidates(r, c) {
+    const used = new Set();
+    for (let i = 0; i < 9; i++) {
+      if (userGrid[r][i] !== 0) used.add(userGrid[r][i]);
+      if (userGrid[i][c] !== 0) used.add(userGrid[i][c]);
+    }
+    const br = Math.floor(r / 3) * 3, bc = Math.floor(c / 3) * 3;
+    for (let i = 0; i < 3; i++) {
+      for (let j = 0; j < 3; j++) {
+        if (userGrid[br + i][bc + j] !== 0) used.add(userGrid[br + i][bc + j]);
+      }
+    }
+    const cands = [];
+    for (let n = 1; n <= 9; n++) {
+      if (!used.has(n)) cands.push(n);
+    }
+    return cands;
+  }
+
   function giveHint() {
-    const { r, c } = selected;
-    if (initialGrid[r][c] !== 0 || userGrid[r][c] === solution[r][c]) {
-      let found = false;
-      for (let rr = 0; rr < 9 && !found; rr++) {
-        for (let cc = 0; cc < 9 && !found; cc++) {
-          if (userGrid[rr][cc] !== solution[rr][cc]) {
-            selected = { r: rr, c: cc };
-            found = true;
+    if (gameFinished) return;
+
+    // 1. Check if there is any incorrect user entry first
+    for (let r = 0; r < 9; r++) {
+      for (let c = 0; c < 9; c++) {
+        if (userGrid[r][c] !== 0 && userGrid[r][c] !== solution[r][c]) {
+          hintsUsedCurrent++;
+          stats.hintsUsed++;
+          saveStats();
+          hintsEl.textContent = `Hints: ${hintsUsedCurrent}`;
+          selected = { r, c };
+          renderBoard();
+          updateStatus();
+          const msg = `Hint: Check Row ${r + 1}, Column ${c + 1} — the current entry (${userGrid[r][c]}) does not belong there.`;
+          hintTextEl.textContent = msg;
+          hintBannerEl.classList.add("visible");
+          playTone(540, 0.1);
+          announce(msg);
+          return;
+        }
+      }
+    }
+
+    // 2. Check if the currently selected cell is empty and has a single candidate (Naked Single)
+    let target = null;
+    let reason = "";
+
+    const sr = selected.r, sc = selected.c;
+    if (userGrid[sr][sc] === 0) {
+      const cands = getCandidates(sr, sc);
+      if (cands.length === 1) {
+        target = { r: sr, c: sc };
+        const boxNum = Math.floor(sr / 3) * 3 + Math.floor(sc / 3) + 1;
+        reason = `Hint: Look at Row ${sr + 1}, Column ${sc + 1} (Box ${boxNum}). All numbers 1–9 except ${cands[0]} are already used in its row, column, or box.`;
+      }
+    }
+
+    // 3. Otherwise search the board for any Naked Single
+    if (!target) {
+      for (let r = 0; r < 9 && !target; r++) {
+        for (let c = 0; c < 9 && !target; c++) {
+          if (userGrid[r][c] === 0) {
+            const cands = getCandidates(r, c);
+            if (cands.length === 1) {
+              target = { r, c };
+              const boxNum = Math.floor(r / 3) * 3 + Math.floor(c / 3) + 1;
+              reason = `Hint: Focus on Row ${r + 1}, Column ${c + 1} (Box ${boxNum}). Eight digits are already eliminated by its row, column, and box — only ${cands[0]} can fit here.`;
+            }
           }
         }
       }
-      if (!found) return;
     }
-    pushHistory();
-    const ans = solution[selected.r][selected.c];
-    userGrid[selected.r][selected.c] = ans;
-    notesGrid[selected.r][selected.c].clear();
-    playTone(760, 0.1);
-    announce(`Hint: Row ${selected.r + 1}, Column ${selected.c + 1} is ${ans}.`);
+
+    // 4. Otherwise search for a Hidden Single in a row, column, or box
+    if (!target) {
+      for (let r = 0; r < 9 && !target; r++) {
+        for (let c = 0; c < 9 && !target; c++) {
+          if (userGrid[r][c] === 0) {
+            const ans = solution[r][c];
+            const boxNum = Math.floor(r / 3) * 3 + Math.floor(c / 3) + 1;
+            // Check if ans can go anywhere else in this box
+            const br = Math.floor(r / 3) * 3, bc = Math.floor(c / 3) * 3;
+            let boxSpots = 0;
+            for (let i = 0; i < 3; i++) {
+              for (let j = 0; j < 3; j++) {
+                const rr = br + i, cc = bc + j;
+                if (userGrid[rr][cc] === 0 && getCandidates(rr, cc).includes(ans)) boxSpots++;
+              }
+            }
+            if (boxSpots === 1) {
+              target = { r, c };
+              reason = `Hint: In Box ${boxNum}, the number ${ans} is blocked from every other empty cell by surrounding rows and columns — leaving only Row ${r + 1}, Column ${c + 1}.`;
+            }
+          }
+        }
+      }
+    }
+
+    // 5. Fallback: highlight the selected empty cell (or first empty cell) and reveal the value in the hint banner without filling the box
+    if (!target) {
+      if (userGrid[sr][sc] === 0) {
+        target = { r: sr, c: sc };
+      } else {
+        for (let r = 0; r < 9 && !target; r++) {
+          for (let c = 0; c < 9 && !target; c++) {
+            if (userGrid[r][c] === 0) target = { r, c };
+          }
+        }
+      }
+      if (!target) return;
+      const ans = solution[target.r][target.c];
+      const boxNum = Math.floor(target.r / 3) * 3 + Math.floor(target.c / 3) + 1;
+      reason = `Hint: Look at Row ${target.r + 1}, Column ${target.c + 1} (Box ${boxNum}) — the digit ${ans} goes in this cell.`;
+    }
+
+    hintsUsedCurrent++;
+    stats.hintsUsed++;
+    saveStats();
+    hintsEl.textContent = `Hints: ${hintsUsedCurrent}`;
+
+    // Highlight the target cell without modifying userGrid
+    selected = { r: target.r, c: target.c };
     renderBoard();
-    renderNumpad();
     updateStatus();
+
+    hintTextEl.textContent = reason;
+    hintBannerEl.classList.add("visible");
+    playTone(680, 0.1);
+    announce(reason);
   }
 
   function renderNumpad() {
@@ -867,19 +1238,53 @@
   }
 
   function checkWin(conflictCount) {
-    if (conflictCount > 0) return;
+    if (gameFinished || conflictCount > 0) return;
     for (let r = 0; r < 9; r++) {
       for (let c = 0; c < 9; c++) {
         if (userGrid[r][c] === 0) return;
       }
     }
+    gameFinished = true;
+    gameActive = false;
+    stopTimer();
+
+    stats.gamesPlayed++;
+    stats.gamesWon++;
+    if (stats.bestWinSeconds === null || elapsedSeconds < stats.bestWinSeconds) {
+      stats.bestWinSeconds = elapsedSeconds;
+    }
+    saveStats();
+
+    hintBannerEl.classList.remove("visible");
+    winBannerEl.textContent = `Puzzle Solved in ${formatTime(elapsedSeconds)}! Hints used: ${hintsUsedCurrent}.`;
     winBannerEl.classList.add("visible");
     playTone(880, 0.25);
-    announce("Congratulations! Puzzle solved!");
+    announce(`Congratulations! Puzzle solved in ${formatTime(elapsedSeconds)} with ${hintsUsedCurrent} hints used.`);
+  }
+
+  function openStatsModal() {
+    document.getElementById("stat-played").textContent = stats.gamesPlayed;
+    document.getElementById("stat-won").textContent = stats.gamesWon;
+    document.getElementById("stat-lost").textContent = stats.gamesLost;
+    document.getElementById("stat-hints").textContent = stats.hintsUsed;
+    document.getElementById("stat-current-time").textContent = formatTime(elapsedSeconds);
+    document.getElementById("stat-best-time").textContent = formatTime(stats.bestWinSeconds);
+    document.getElementById("stat-total-time").textContent = formatTime(stats.totalTimeSeconds);
+    statsModalEl.classList.add("visible");
+    document.getElementById("stats-close-btn").focus();
+  }
+
+  function closeStatsModal() {
+    statsModalEl.classList.remove("visible");
+    document.getElementById("stats-btn").focus();
   }
 
   // Keyboard navigation & number shortcuts
   document.addEventListener("keydown", (e) => {
+    if (statsModalEl.classList.contains("visible")) {
+      if (e.key === "Escape") { e.preventDefault(); closeStatsModal(); }
+      return;
+    }
     if (e.target.tagName === "SELECT") return;
     let { r, c } = selected;
     if (e.key === "ArrowUp") { e.preventDefault(); selectCell((r + 8) % 9, c, true); }
@@ -898,8 +1303,33 @@
   });
 
   // Button listeners
-  document.getElementById("new-game-btn").addEventListener("click", newGame);
-  difficultySelect.addEventListener("change", newGame);
+  document.getElementById("new-game-btn").addEventListener("click", () => startNewGame(true));
+  difficultySelect.addEventListener("change", () => startNewGame(true));
+
+  document.getElementById("stats-btn").addEventListener("click", openStatsModal);
+  document.getElementById("stats-close-btn").addEventListener("click", closeStatsModal);
+  document.getElementById("stats-done-btn").addEventListener("click", closeStatsModal);
+  statsModalEl.addEventListener("click", (e) => {
+    if (e.target === statsModalEl) closeStatsModal();
+  });
+
+  document.getElementById("reset-stats-btn").addEventListener("click", () => {
+    stats = {
+      gamesPlayed: 0,
+      gamesWon: 0,
+      gamesLost: 0,
+      hintsUsed: 0,
+      totalTimeSeconds: 0,
+      bestWinSeconds: null
+    };
+    saveStats();
+    openStatsModal();
+    announce("Statistics reset to zero.");
+  });
+
+  document.getElementById("hint-dismiss-btn").addEventListener("click", () => {
+    hintBannerEl.classList.remove("visible");
+  });
 
   document.getElementById("theme-btn").addEventListener("click", (e) => {
     themeIndex = (themeIndex + 1) % THEMES.length;
@@ -936,7 +1366,7 @@
     announce(notesMode ? "Pencil notes mode on" : "Pencil notes mode off");
   });
 
-  newGame();
+  startNewGame(false);
 })();
 </script>
 </body>

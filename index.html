@@ -8,51 +8,67 @@
   :root {
     --bg: #ffffff;
     --surface: #f4f6f8;
-    --text: #0b0d10;
-    --text-muted: #2c333a;
-    --border-thin: #5a6572;
-    --border-thick: #0b0d10;
+    --text: #000000;
+    --text-muted: #1f2429;
+    --border-thin: #8a99ad;
+    --border-thick: #000000;
+    --box-border: #0050b3;
     --cell-bg: #ffffff;
-    --cell-given-bg: #eef2f6;
+    --cell-given-bg: #f1f5f9;
     --cell-given-text: #000000;
-    --cell-user-text: #0044cc;
+    --cell-user-text: #0039a6;
     --cell-selected-bg: #ffea00;
     --cell-selected-ring: #000000;
-    --cell-peer-bg: #e1ecff;
-    --cell-same-bg: #ffe4b5;
+    /* High-contrast row, column, and 3x3 box peer highlighting */
+    --cell-peer-bg: #b8d4ff;
+    --cell-peer-text: #000000;
+    --cell-peer-user-text: #002776;
+    --cell-peer-border: #5c85c7;
+    /* High-contrast matching number highlighting */
+    --cell-same-bg: #ffb74d;
+    --cell-same-text: #000000;
+    --cell-same-ring: #7c3a00;
     --cell-error-bg: #ffd6d6;
-    --cell-error-text: #a80000;
+    --cell-error-text: #9b0000;
     --btn-bg: #ffffff;
-    --btn-border: #1a202c;
-    --btn-text: #0b0d10;
-    --btn-active-bg: #0044cc;
+    --btn-border: #000000;
+    --btn-text: #000000;
+    --btn-active-bg: #0039a6;
     --btn-active-text: #ffffff;
     --focus-outline: #d90429;
     --font-scale: 1;
   }
 
   [data-theme="dark"] {
-    --bg: #0a0c10;
-    --surface: #161b22;
+    --bg: #000000;
+    --surface: #12161c;
     --text: #ffffff;
-    --text-muted: #d0d7de;
-    --border-thin: #6e7681;
+    --text-muted: #e2e8f0;
+    --border-thin: #475569;
     --border-thick: #ffffff;
-    --cell-bg: #0d1117;
-    --cell-given-bg: #1c232d;
+    --box-border: #ff9e2c;
+    --cell-bg: #080a0f;
+    --cell-given-bg: #161d27;
     --cell-given-text: #ffffff;
-    --cell-user-text: #6cb6ff;
+    --cell-user-text: #7cc4fa;
     --cell-selected-bg: #ffd33d;
     --cell-selected-ring: #ffffff;
-    --cell-peer-bg: #182a42;
-    --cell-same-bg: #3b2e13;
+    /* High-contrast row, column, and 3x3 box peer highlighting */
+    --cell-peer-bg: #1d4477;
+    --cell-peer-text: #ffffff;
+    --cell-peer-user-text: #a5d8ff;
+    --cell-peer-border: #4a7ec2;
+    /* High-contrast matching number highlighting */
+    --cell-same-bg: #6b4600;
+    --cell-same-text: #ffffff;
+    --cell-same-ring: #ffc145;
     --cell-error-bg: #4c1116;
     --cell-error-text: #ff9492;
-    --btn-bg: #161b22;
-    --btn-border: #d0d7de;
+    --btn-bg: #12161c;
+    --btn-border: #ffffff;
     --btn-text: #ffffff;
-    --btn-active-bg: #58a6ff;
-    --btn-active-text: #0a0c10;
+    --btn-active-bg: #7cc4fa;
+    --btn-active-text: #000000;
     --focus-outline: #ffea00;
   }
 
@@ -61,16 +77,24 @@
     --surface: #141400;
     --text: #ffee00;
     --text-muted: #ffee00;
-    --border-thin: #998f00;
+    --border-thin: #665f00;
     --border-thick: #ffee00;
+    --box-border: #00ffff;
     --cell-bg: #000000;
-    --cell-given-bg: #1a1800;
+    --cell-given-bg: #161500;
     --cell-given-text: #ffee00;
     --cell-user-text: #00ffff;
     --cell-selected-bg: #ffee00;
     --cell-selected-ring: #00ffff;
-    --cell-peer-bg: #262300;
-    --cell-same-bg: #003838;
+    /* High-contrast row, column, and 3x3 box peer highlighting */
+    --cell-peer-bg: #3d3700;
+    --cell-peer-text: #ffffff;
+    --cell-peer-user-text: #66ffff;
+    --cell-peer-border: #8c7f00;
+    /* High-contrast matching number highlighting */
+    --cell-same-bg: #005252;
+    --cell-same-text: #ffffff;
+    --cell-same-ring: #00ffff;
     --cell-error-bg: #4d0000;
     --cell-error-text: #ff8080;
     --btn-bg: #000000;
@@ -168,7 +192,7 @@
     font-weight: 700;
   }
 
-  /* Sudoku Board */
+  /* Sudoku Board: 3x3 Macro-Boxes separated by clean gaps */
   .board-wrapper {
     width: 100%;
     aspect-ratio: 1 / 1;
@@ -178,20 +202,30 @@
 
   .board {
     display: grid;
-    grid-template-columns: repeat(9, 1fr);
-    grid-template-rows: repeat(9, 1fr);
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: repeat(3, 1fr);
+    gap: 5px;
+    padding: 5px;
     width: 100%;
     height: 100%;
-    border: 4px solid var(--border-thick);
-    background-color: var(--border-thick);
-    gap: 0;
+    background-color: var(--box-border);
+    border-radius: 6px;
+  }
+
+  .macro-box {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: repeat(3, 1fr);
+    gap: 1px;
+    background-color: var(--border-thin);
+    width: 100%;
+    height: 100%;
   }
 
   .cell {
     position: relative;
     background-color: var(--cell-bg);
-    border-right: 1.5px solid var(--border-thin);
-    border-bottom: 1.5px solid var(--border-thin);
+    border: none;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -199,22 +233,9 @@
     margin: 0;
     border-radius: 0;
     min-height: 0;
+    min-width: 0;
     user-select: none;
     font-variant-numeric: tabular-nums;
-  }
-
-  /* Thick 3x3 box borders */
-  .cell[data-col="2"], .cell[data-col="5"] {
-    border-right: 4px solid var(--border-thick);
-  }
-  .cell[data-col="8"] {
-    border-right: none;
-  }
-  .cell[data-row="2"], .cell[data-row="5"] {
-    border-bottom: 4px solid var(--border-thick);
-  }
-  .cell[data-row="8"] {
-    border-bottom: none;
   }
 
   .cell.given {
@@ -228,12 +249,25 @@
     font-weight: 800;
   }
 
+  /* High-contrast row, column, and 3x3 box peer highlighting */
   .cell.peer {
     background-color: var(--cell-peer-bg);
+    box-shadow: inset 0 0 0 1.5px var(--cell-peer-border);
   }
 
+  .cell.peer.given {
+    color: var(--cell-peer-text);
+  }
+
+  .cell.peer.user-val {
+    color: var(--cell-peer-user-text);
+  }
+
+  /* High-contrast matching number highlight across the board */
   .cell.same-num {
-    background-color: var(--cell-same-bg);
+    background-color: var(--cell-same-bg) !important;
+    color: var(--cell-same-text) !important;
+    box-shadow: inset 0 0 0 2.5px var(--cell-same-ring);
   }
 
   .cell.selected {
@@ -249,12 +283,12 @@
 
   .cell.selected.error {
     background-color: var(--cell-error-bg) !important;
-    box-shadow: inset 0 0 0 4px var(--border-thick);
+    box-shadow: inset 0 0 0 3.5px var(--border-thick);
   }
 
-  /* Large crisp numbers scaling with container */
+  /* Large crisp numbers with generous breathing room inside each cell */
   .cell-value {
-    font-size: clamp(1.45rem, calc(6.8vw * var(--font-scale)), calc(2.45rem * var(--font-scale)));
+    font-size: clamp(1.5rem, calc(7vw * var(--font-scale)), calc(2.55rem * var(--font-scale)));
     line-height: 1;
     display: flex;
     align-items: center;
@@ -268,7 +302,7 @@
     text-underline-offset: 2px;
   }
 
-  /* Diagonal slash indicator on error cells for colorblind clarity */
+  /* Exclamation badge on error cells for colorblind clarity */
   .cell.error::after {
     content: "!";
     position: absolute;
@@ -285,8 +319,8 @@
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     grid-template-rows: repeat(3, 1fr);
-    width: 94%;
-    height: 94%;
+    width: 92%;
+    height: 92%;
     place-items: center;
   }
 
@@ -295,6 +329,10 @@
     font-weight: 800;
     line-height: 1;
     color: var(--text);
+  }
+
+  .cell.peer .note-item {
+    color: var(--cell-peer-text);
   }
 
   .cell.selected .note-item {
@@ -591,65 +629,78 @@
     const selBoxC = Math.floor(selected.c / 3);
     let conflictCount = 0;
 
-    for (let r = 0; r < 9; r++) {
-      for (let c = 0; c < 9; c++) {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "cell";
-        btn.dataset.row = r;
-        btn.dataset.col = c;
-        btn.setAttribute("role", "gridcell");
-        btn.tabIndex = (r === selected.r && c === selected.c) ? 0 : -1;
+    // Group into 9 distinct 3x3 macro-boxes so borders never crowd individual cells
+    for (let boxIdx = 0; boxIdx < 9; boxIdx++) {
+      const boxR = Math.floor(boxIdx / 3);
+      const boxC = boxIdx % 3;
+      const macroBox = document.createElement("div");
+      macroBox.className = "macro-box";
+      macroBox.setAttribute("role", "group");
+      macroBox.setAttribute("aria-label", `Box ${boxIdx + 1}`);
 
-        const val = userGrid[r][c];
-        const isGiven = initialGrid[r][c] !== 0;
-        const isSelected = r === selected.r && c === selected.c;
-        const isPeer = !isSelected && (
-          r === selected.r ||
-          c === selected.c ||
-          (Math.floor(r / 3) === selBoxR && Math.floor(c / 3) === selBoxC)
-        );
-        const isSameNum = !isSelected && selVal !== 0 && val === selVal;
-        const conflict = val !== 0 && hasConflict(r, c, val);
-        if (conflict) conflictCount++;
+      for (let innerR = 0; innerR < 3; innerR++) {
+        for (let innerC = 0; innerC < 3; innerC++) {
+          const r = boxR * 3 + innerR;
+          const c = boxC * 3 + innerC;
 
-        if (isGiven) btn.classList.add("given");
-        else if (val !== 0) btn.classList.add("user-val");
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "cell";
+          btn.dataset.row = r;
+          btn.dataset.col = c;
+          btn.setAttribute("role", "gridcell");
+          btn.tabIndex = (r === selected.r && c === selected.c) ? 0 : -1;
 
-        if (isPeer) btn.classList.add("peer");
-        if (isSameNum) btn.classList.add("same-num");
-        if (isSelected) btn.classList.add("selected");
-        if (conflict) btn.classList.add("error");
+          const val = userGrid[r][c];
+          const isGiven = initialGrid[r][c] !== 0;
+          const isSelected = r === selected.r && c === selected.c;
+          const isPeer = !isSelected && (
+            r === selected.r ||
+            c === selected.c ||
+            (boxR === selBoxR && boxC === selBoxC)
+          );
+          const isSameNum = !isSelected && selVal !== 0 && val === selVal;
+          const conflict = val !== 0 && hasConflict(r, c, val);
+          if (conflict) conflictCount++;
 
-        // Rich accessible label for screen readers
-        const boxNum = Math.floor(r / 3) * 3 + Math.floor(c / 3) + 1;
-        let ariaDesc = `Row ${r + 1}, Column ${c + 1}, Box ${boxNum}. `;
-        if (val !== 0) {
-          ariaDesc += `${isGiven ? "Given" : "Entered"} ${val}.`;
-          if (conflict) ariaDesc += " Conflict detected.";
-        } else if (notesGrid[r][c].size > 0) {
-          ariaDesc += `Notes: ${Array.from(notesGrid[r][c]).sort().join(", ")}.`;
-        } else {
-          ariaDesc += "Empty.";
-        }
-        btn.setAttribute("aria-label", ariaDesc);
+          if (isGiven) btn.classList.add("given");
+          else if (val !== 0) btn.classList.add("user-val");
 
-        if (val !== 0) {
-          btn.innerHTML = `<span class="cell-value">${formatDigitHTML(val)}</span>`;
-        } else if (notesGrid[r][c].size > 0) {
-          let notesHTML = `<div class="notes-grid" aria-hidden="true">`;
-          for (let n = 1; n <= 9; n++) {
-            const hasNote = notesGrid[r][c].has(n);
-            const hl = hasNote && selVal === n ? " highlight-note" : "";
-            notesHTML += `<span class="note-item${hl}">${hasNote ? n : ""}</span>`;
+          if (isPeer) btn.classList.add("peer");
+          if (isSameNum) btn.classList.add("same-num");
+          if (isSelected) btn.classList.add("selected");
+          if (conflict) btn.classList.add("error");
+
+          const boxNum = boxIdx + 1;
+          let ariaDesc = `Row ${r + 1}, Column ${c + 1}, Box ${boxNum}. `;
+          if (val !== 0) {
+            ariaDesc += `${isGiven ? "Given" : "Entered"} ${val}.`;
+            if (conflict) ariaDesc += " Conflict detected.";
+          } else if (notesGrid[r][c].size > 0) {
+            ariaDesc += `Notes: ${Array.from(notesGrid[r][c]).sort().join(", ")}.`;
+          } else {
+            ariaDesc += "Empty.";
           }
-          notesHTML += `</div>`;
-          btn.innerHTML = notesHTML;
-        }
+          btn.setAttribute("aria-label", ariaDesc);
 
-        btn.addEventListener("click", () => selectCell(r, c, true));
-        boardEl.appendChild(btn);
+          if (val !== 0) {
+            btn.innerHTML = `<span class="cell-value">${formatDigitHTML(val)}</span>`;
+          } else if (notesGrid[r][c].size > 0) {
+            let notesHTML = `<div class="notes-grid" aria-hidden="true">`;
+            for (let n = 1; n <= 9; n++) {
+              const hasNote = notesGrid[r][c].has(n);
+              const hl = hasNote && selVal === n ? " highlight-note" : "";
+              notesHTML += `<span class="note-item${hl}">${hasNote ? n : ""}</span>`;
+            }
+            notesHTML += `</div>`;
+            btn.innerHTML = notesHTML;
+          }
+
+          btn.addEventListener("click", () => selectCell(r, c, true));
+          macroBox.appendChild(btn);
+        }
       }
+      boardEl.appendChild(macroBox);
     }
 
     mistakesEl.textContent = `Conflicts: ${conflictCount}`;
@@ -712,7 +763,6 @@
       } else {
         userGrid[r][c] = num;
         notesGrid[r][c].clear();
-        // Auto-remove matching note from row, col, and box peers
         for (let i = 0; i < 9; i++) {
           notesGrid[r][i].delete(num);
           notesGrid[i][c].delete(num);
@@ -770,7 +820,6 @@
   function giveHint() {
     const { r, c } = selected;
     if (initialGrid[r][c] !== 0 || userGrid[r][c] === solution[r][c]) {
-      // Find first empty or incorrect cell
       let found = false;
       for (let rr = 0; rr < 9 && !found; rr++) {
         for (let cc = 0; cc < 9 && !found; cc++) {
